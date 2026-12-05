@@ -1,7 +1,16 @@
 // Loads .env once and fails fast when a required key is missing.
 require('dotenv').config({ quiet: true });
 
-const REQUIRED = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'HUB_API_KEY'];
+const REQUIRED = [
+  'DB_HOST',
+  'DB_PORT',
+  'DB_NAME',
+  'DB_USER',
+  'DB_PASSWORD',
+  'HUB_API_KEY',
+  'JWT_SECRET',
+  'CORS_ORIGINS',
+];
 const missing = REQUIRED.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
@@ -11,15 +20,29 @@ if (missing.length > 0) {
   );
 }
 
-// CI supplies the database and Hub key but no JWT secret. Keep the API bootable
-// there; a real deployment must set JWT_SECRET (min 32 characters).
-const jwtSecret = process.env.JWT_SECRET || 'cs313-development-only-jwt-secret';
+// JWT
+const jwtSecret = process.env.JWT_SECRET;
+const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '1h';
+
+// bcrypt cost factor. 10 means 2^10 rounds.
+const bcryptRounds = Number(process.env.BCRYPT_ROUNDS) || 10;
+
+// CORS allow-list: comma-separated origins, trimmed, empty entries removed.
+const corsOrigins = process.env.CORS_ORIGINS
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 3001,
   hubApiKey: process.env.HUB_API_KEY,
-  jwtSecret,
+  jwt: {
+    secret: jwtSecret,
+    expiresIn: jwtExpiresIn,
+  },
+  bcryptRounds,
+  corsOrigins,
   db: {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
