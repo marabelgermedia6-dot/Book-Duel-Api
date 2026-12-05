@@ -5,3 +5,6 @@ node_modules/
 *.bat
 .env.local
 .env.*.local
+coverage/
+uploads/*/*
+!uploads/*/.gitkeep
