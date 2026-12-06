@@ -481,6 +481,37 @@
               "pm.test('Code is INVALID_FILE_TYPE', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_FILE_TYPE'));"
             ], "type": "text/javascript" } }
           ]
+        },
+        {
+          "name": "GET /question-sets empty search (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?q=",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has data array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "POST /question-sets/:id/questions as player (403)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/questions",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{playerToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": { "mode": "raw", "raw": "{\"text\":\"Player question?\",\"choices\":[{\"text\":\"A\",\"is_correct\":true},{\"text\":\"B\",\"is_correct\":false}]}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+            ], "type": "text/javascript" } }
+          ]
         }
       ]
     },
@@ -621,6 +652,37 @@
             { "listen": "test", "script": { "exec": [
               "pm.test('Status is 401', () => pm.response.to.have.status(401));",
               "pm.test('Code is HUB_KEY_REQUIRED', () => pm.expect(pm.response.json().error.code).to.eql('HUB_KEY_REQUIRED'));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "PATCH /sessions/:code close game (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/sessions/{{gameCode}}",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{hostToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"ended\"}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /results?since= (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/results?since=2020-01-01T00:00:00Z",
+            "header": [{"key": "X-Hub-Key", "value": "{{hubKey}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has results array', () => pm.expect(pm.response.json().results).to.be.an('array'));"
             ], "type": "text/javascript" } }
           ]
         }
