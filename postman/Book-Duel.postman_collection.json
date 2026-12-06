@@ -257,7 +257,58 @@
               "pm.test('Has data', () => {",
               "  const body = pm.response.json();",
               "  pm.expect(body.data || body).to.be.an('array').that.is.not.empty;",
+              "});",
+              "pm.test('Has meta', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.meta).to.be.an('object');",
+              "  pm.expect(body.meta.page).to.be.a('number');",
+              "  pm.expect(body.meta.limit).to.be.a('number');",
+              "  pm.expect(body.meta.total).to.be.a('number');",
+              "  pm.expect(body.meta.pages).to.be.a('number');",
               "});"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /question-sets paging (?page=2&limit=1)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?page=2&limit=1",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Meta page is 2', () => pm.expect(pm.response.json().meta.page).to.eql(2));",
+              "pm.test('Meta limit is 1', () => pm.expect(pm.response.json().meta.limit).to.eql(1));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /question-sets search (?q=Literature)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?q=Literature",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns results', () => pm.expect((pm.response.json().data || []).length).to.be.above(0));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /question-sets bad sort (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets?sort=password_hash",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Code is VALIDATION_FAILED', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_FAILED'));"
             ], "type": "text/javascript" } }
           ]
         },
@@ -270,12 +321,12 @@
               {"key": "Authorization", "value": "Bearer {{hostToken}}"},
               {"key": "Content-Type", "value": "application/json"}
             ],
-            "body": { "mode": "raw", "raw": "{\"title\":\"CS313 Review\",\"description\":\"Practice questions\",\"subject\":\"Literature\",\"grade_level\":\"College\"}" }
+            "body": { "mode": "raw", "raw": "{\"title\":\"Postman QBank Set\",\"description\":\"Postman test\",\"subject\":\"Literature\",\"grade_level\":\"College\"}" }
           },
           "event": [
             { "listen": "test", "script": { "exec": [
               "pm.test('Status is 201', () => pm.response.to.have.status(201));",
-              "pm.collectionVariables.set('newSetId', pm.response.json().question_set_id);"
+              "pm.collectionVariables.set('qbankSetId', pm.response.json().question_set_id);"
             ], "type": "text/javascript" } }
           ]
         },
@@ -283,12 +334,26 @@
           "name": "GET /question-sets/:id (200)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/question-sets/{{newSetId}}",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}",
             "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
           },
           "event": [
             { "listen": "test", "script": { "exec": [
               "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /question-sets/:id?include=questions (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}?include=questions",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has questions array', () => pm.expect(pm.response.json().questions).to.be.an('array'));"
             ], "type": "text/javascript" } }
           ]
         },
@@ -302,6 +367,118 @@
           "event": [
             { "listen": "test", "script": { "exec": [
               "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "POST /question-sets/:id/questions (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/questions",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{hostToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": { "mode": "raw", "raw": "{\"text\":\"Who wrote \\\"Noli Me Tangere\\\"?\",\"type\":\"multiple_choice\",\"time_limit_sec\":20,\"choices\":[{\"text\":\"Jose Rizal\",\"is_correct\":true},{\"text\":\"Andres Bonifacio\",\"is_correct\":false}]}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "pm.test('Has question_id', () => pm.expect(pm.response.json().question_id).to.be.a('number'));",
+              "pm.test('Has choices', () => pm.expect(pm.response.json().choices).to.be.an('array').of.length(2));",
+              "pm.test('Server set position', () => pm.expect(pm.response.json().position).to.eql(1));",
+              "pm.collectionVariables.set('qbankQuestionId', pm.response.json().question_id);"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "POST two correct choices (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/questions",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{hostToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": { "mode": "raw", "raw": "{\"text\":\"Bad question?\",\"choices\":[{\"text\":\"A\",\"is_correct\":true},{\"text\":\"B\",\"is_correct\":true}]}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Code is QUESTION_NEEDS_ONE_CORRECT', () => pm.expect(pm.response.json().error.code).to.eql('QUESTION_NEEDS_ONE_CORRECT'));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /question-sets/:id/questions (list, 200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/questions",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has data array', () => pm.expect(pm.response.json().data).to.be.an('array'));",
+              "pm.test('Has meta', () => pm.expect(pm.response.json().meta).to.be.an('object'));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /question-sets/:id/questions/:questionId/choices (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/questions/{{qbankQuestionId}}/choices",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has choices array', () => pm.expect(pm.response.json()).to.be.an('array').of.length(2));",
+              "pm.test('No is_correct leaked?', () => {",
+              "  // is_correct IS included for the owner (host)",
+              "  pm.expect(pm.response.json()[0]).to.have.property('is_correct');",
+              "});"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "PUT /question-sets/:id/cover (200)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/cover",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "cover", "type": "file", "src": "/tmp/test-cover.png"}
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has picture URL', () => pm.expect(pm.response.json().picture).to.include('/uploads/covers/'));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "PUT cover wrong type (400)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/cover",
+            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "cover", "type": "file", "src": "/tmp/not-a-picture.txt"}
+              ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Code is INVALID_FILE_TYPE', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_FILE_TYPE'));"
             ], "type": "text/javascript" } }
           ]
         }

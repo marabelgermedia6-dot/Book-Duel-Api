@@ -1,14 +1,46 @@
 const { QuestionSet, Question, Choice } = require('../models');
+const { Op } = require('sequelize');
 
 async function createQuestionSet(data) {
   return QuestionSet.create(data);
 }
 
-async function findQuestionSetsByHost(hostId) {
-  return QuestionSet.findAll({
-    where: { host_id: hostId },
-    order: [['created_at', 'DESC']],
+async function findQuestionSetsByHost(hostId, { page, limit, sort, order, q }) {
+  const where = { host_id: hostId };
+  if (q) {
+    where[Op.or] = [
+      { title: { [Op.iLike]: `%${q}%` } },
+      { description: { [Op.iLike]: `%${q}%` } },
+      { subject: { [Op.iLike]: `%${q}%` } },
+    ];
+  }
+  const orderClause = sort ? [[sort, order || 'DESC']] : [['created_at', 'DESC']];
+  const result = await QuestionSet.findAndCountAll({
+    where,
+    order: orderClause,
+    limit,
+    offset: page ? (page - 1) * limit : undefined,
   });
+  return { rows: result.rows, count: result.count, page: page || 1, limit: limit || 10 };
+}
+
+async function findAllQuestionSets({ page, limit, sort, order, q }) {
+  const where = {};
+  if (q) {
+    where[Op.or] = [
+      { title: { [Op.iLike]: `%${q}%` } },
+      { description: { [Op.iLike]: `%${q}%` } },
+      { subject: { [Op.iLike]: `%${q}%` } },
+    ];
+  }
+  const orderClause = sort ? [[sort, order || 'DESC']] : [['created_at', 'DESC']];
+  const result = await QuestionSet.findAndCountAll({
+    where,
+    order: orderClause,
+    limit,
+    offset: page ? (page - 1) * limit : undefined,
+  });
+  return { rows: result.rows, count: result.count, page: page || 1, limit: limit || 10 };
 }
 
 async function findQuestionSetById(questionSetId, includeQuestions = false) {
@@ -39,4 +71,18 @@ async function deleteQuestionSet(questionSetId, hostId) {
   return true;
 }
 
-module.exports = { createQuestionSet, findQuestionSetsByHost, findQuestionSetById, updateQuestionSet, deleteQuestionSet };
+async function isQuestionSetUsedByGame(questionSetId) {
+  const { Session } = require('../models');
+  const session = await Session.findOne({ where: { question_set_id: questionSetId } });
+  return Boolean(session);
+}
+
+module.exports = {
+  createQuestionSet,
+  findQuestionSetsByHost,
+  findAllQuestionSets,
+  findQuestionSetById,
+  updateQuestionSet,
+  deleteQuestionSet,
+  isQuestionSetUsedByGame,
+};
