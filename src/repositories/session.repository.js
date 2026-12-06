@@ -102,6 +102,12 @@ async function findOpenRound(sessionId) {
   });
 }
 
+async function findRoundWithQuestion(roundId) {
+  return Round.findByPk(roundId, {
+    include: [{ association: 'question', include: [{ association: 'choices' }] }],
+  });
+}
+
 async function findSessionByCodeWithPlayers(code) {
   return Session.findOne({
     where: { join_code: code },
@@ -122,5 +128,6 @@ module.exports = {
   getCurrentRound,
   getRandomQuestion,
   findOpenRound,
+  findRoundWithQuestion,
   findSessionByCodeWithPlayers,
 };

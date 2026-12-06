@@ -1,28 +1,28 @@
 const { Router } = require('express');
 const ctrl = require('../controllers/session.controller');
-const { requireAuth } = require('../middlewares/auth');
-const { requirePlayerAuth } = require('../middlewares/playerAuth');
+const { requireUser } = require('../middlewares/require-user');
 const { requireHubKey } = require('../middlewares/hubKey');
+const { answerRules } = require('../validators/auth.validator');
+const { validate } = require('../middlewares/validate');
 
 const router = Router();
 
-// Host routes - require host auth
-router.post('/', requireAuth, ctrl.createSession);
-router.get('/:code', requireAuth, ctrl.getSession);
-router.patch('/:code', requireAuth, ctrl.endSession);
+// Host routes - require a host or admin account
+router.post('/', requireUser('HOST', 'ADMIN'), ctrl.createSession);
+router.get('/:code', requireUser('HOST', 'ADMIN'), ctrl.getSession);
+router.patch('/:code', requireUser('HOST', 'ADMIN'), ctrl.endSession);
 
-// Player routes - require player auth (simple session_player_id)
-router.post('/:code/players', ctrl.joinSession);
+// Player join - any logged-in account
+router.post('/:code/players', requireUser(), ctrl.joinSession);
 
 // Host round management
-router.post('/:code/rounds', requireAuth, ctrl.startRound);
-router.get('/:code/rounds/current', requireAuth, ctrl.getCurrentRound);
+router.post('/:code/rounds', requireUser('HOST', 'ADMIN'), ctrl.startRound);
 
-// Player round view
-router.get('/:code/rounds/current', requirePlayerAuth, ctrl.getCurrentRound);
+// Current round: host or seated player
+router.get('/:code/rounds/current', requireUser(), ctrl.getCurrentRound);
 
 // Player answer submission
-router.post('/:code/answers', requirePlayerAuth, ctrl.submitAnswer);
+router.post('/:code/answers', requireUser(), answerRules, validate, ctrl.submitAnswer);
 
 // Public leaderboard
 router.get('/:code/leaderboard', ctrl.getLeaderboard);

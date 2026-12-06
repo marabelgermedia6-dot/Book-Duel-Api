@@ -5,8 +5,10 @@ function findBySchoolId(schoolId) {
 }
 
 // The ONLY query that reads the password hash: login needs it to compare.
+// Use unscoped() so the defaultScope (which excludes password_hash) is ignored
+// and the hash column is selected.
 function findForLogin(schoolId) {
-  return User.scope('withPassword').findOne({ where: { school_id: schoolId } });
+  return User.unscoped().findOne({ where: { school_id: schoolId } });
 }
 
 function findById(userId) {

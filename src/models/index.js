@@ -12,6 +12,7 @@ const sequelize = new Sequelize(
 );
 
 // Load models
+const User = require('./user')(sequelize, DataTypes);
 const Host = require('./host')(sequelize, DataTypes);
 const QuestionSet = require('./questionSet')(sequelize, DataTypes);
 const Question = require('./question')(sequelize, DataTypes);
@@ -29,6 +30,8 @@ QuestionSet.belongsTo(Host, { foreignKey: 'host_id', as: 'host' });
 // QuestionSet <-> Question
 QuestionSet.hasMany(Question, { foreignKey: 'question_set_id', as: 'questions' });
 Question.belongsTo(QuestionSet, { foreignKey: 'question_set_id', as: 'questionSet' });
+Question.hasMany(Choice, { foreignKey: 'question_id', as: 'choices' });
+Choice.belongsTo(Question, { foreignKey: 'question_id', as: 'question' });
 
 // QuestionSet <-> Session
 QuestionSet.hasMany(Session, { foreignKey: 'question_set_id', as: 'sessions' });
@@ -70,6 +73,7 @@ module.exports = {
   sequelize,
   Sequelize,
   DataTypes,
+  User,
   Host,
   QuestionSet,
   Question,

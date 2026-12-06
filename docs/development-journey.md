@@ -6,14 +6,14 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M1 · Accounts, passwords and tokens
 
-- Dates worked: Dec 5, 2026 (Setup) · Time spent: [hours]
+- Dates worked: Dec 5–6, 2026 · Time spent: [hours]
 - Goal: Install the Weeks 12-18 kit and configure the auth infrastructure (JWT, bcrypt, error handling, CORS) on the Book Duel API.
-- What I built: kit files copied into the repo; `.env` / `.env.example` with `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS`; `src/config/env.js` exposes `env.jwt`, `env.bcryptRounds`, `env.corsOrigins`; `sequelize-cli` moved to `dependencies`.
+- What I built: kit files copied into the repo; `.env` / `.env.example` with `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS`; `src/config/env.js` exposes `env.jwt`, `env.bcryptRounds`, `env.corsOrigins`; `sequelize-cli` moved to `dependencies`; `src/errors/app-error.js`, `src/errors/constraint-map.js`, `src/middlewares/require-user.js`, `src/middlewares/validate.js`; `src/models/user.js` registered in `src/models/index.js`; `src/security/password.js`, `src/security/token.js`; `src/validators/auth.validator.js`; `src/services/auth.service.js`, `src/services/user.service.js`; `src/controllers/auth.controller.js`, `src/controllers/user.controller.js`; `src/routes/auth.routes.js`, `src/routes/user.routes.js`; migration `change-user-role-to-string` (ENUM→VARCHAR(20) for PLAYER/HOST/ADMIN roles); seeder `demo-passwords` (promotes HOST001 to ADMIN); updated Week 11 controllers/routes to use `req.user` via `current-user.js` middleware; Postman collection with 31 requests.
 - Evidence: pull request link: [pending] · commit hashes: [pending]
 - Problem I hit: [the error or wrong behaviour]
 - How I solved it: [what you tried, what worked, where you found the answer]
 - Decision I made and why: [a rule, a limit or a name, and its cost]
-- Changes to my design set: none
+- Changes to my design set: role column changed from ENUM('player','host') to VARCHAR(20); HOST001 promoted to ADMIN via demo-passwords seeder.
 - What I would explain to a classmate: [one idea, in your own words]
 
 ## M2 · The question bank

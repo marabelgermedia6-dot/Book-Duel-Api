@@ -1,7 +1,7 @@
 const express = require('express');
 const routes = require('./routes');
 const notFound = require('./middlewares/notFound');
-const errorHandler = require('./middlewares/errorHandler');
+const errorHandler = require('./middlewares/error-handler');
 
 const app = express();
 

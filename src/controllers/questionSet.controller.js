@@ -1,23 +1,38 @@
 const service = require('../services/questionSet.service');
+const hostRepo = require('../repositories/host.repository');
+const { forbidden } = require('../errors/app-error');
+
+// Resolve the calling user's host record (question sets and sessions are owned
+// by a host row linked to the user account). Throws 403 when the caller has no
+// host record (for example a PLAYER trying to create a question set).
+async function resolveHostId(userId) {
+  const host = await hostRepo.findByUserId(userId);
+  if (!host) {
+    throw forbidden('A host account is required to do that.', 'HOST_REQUIRED');
+  }
+  return host.host_id;
+}
 
 async function createQuestionSet(req, res) {
+  const hostId = await resolveHostId(req.user.user_id);
   const { title, description, subject, grade_level } = req.body;
-  const result = await service.createQuestionSet(req.authHost.hostId, { title, description, subject, grade_level });
+  const result = await service.createQuestionSet(hostId, { title, description, subject, grade_level });
   res.status(201).json(result);
 }
 
 async function listQuestionSets(req, res) {
-  const result = await service.listQuestionSets(req.authHost.hostId);
+  const hostId = await resolveHostId(req.user.user_id);
+  const result = await service.listQuestionSets(hostId);
   res.json(result);
 }
 
 async function getQuestionSet(req, res) {
   const { id } = req.params;
-  const result = await service.getQuestionSet(Number(id), req.authHost.hostId);
+  const hostId = await resolveHostId(req.user.user_id);
+  const result = await service.getQuestionSet(Number(id), hostId);
   if (!result) {
     return res.status(404).json({ error: { code: 'QUESTION_SET_NOT_FOUND', message: 'Question set not found' } });
   }
-  // Don't expose correct answers to host
   const safeQuestions = (result.questions || []).map(q => ({
     question_id: q.question_id,
     text: q.text,
@@ -31,8 +46,9 @@ async function getQuestionSet(req, res) {
 
 async function updateQuestionSet(req, res) {
   const { id } = req.params;
+  const hostId = await resolveHostId(req.user.user_id);
   const { title, description, subject, grade_level } = req.body;
-  const result = await service.updateQuestionSet(Number(id), req.authHost.hostId, { title, description, subject, grade_level });
+  const result = await service.updateQuestionSet(Number(id), hostId, { title: title?.trim(), description: description?.trim(), subject: subject?.trim(), grade_level: grade_level?.trim() });
   if (!result) {
     return res.status(404).json({ error: { code: 'QUESTION_SET_NOT_FOUND', message: 'Question set not found' } });
   }
@@ -41,7 +57,8 @@ async function updateQuestionSet(req, res) {
 
 async function deleteQuestionSet(req, res) {
   const { id } = req.params;
-  const result = await service.deleteQuestionSet(Number(id), req.authHost.hostId);
+  const hostId = await resolveHostId(req.user.user_id);
+  const result = await service.deleteQuestionSet(Number(id), hostId);
   if (!result) {
     return res.status(404).json({ error: { code: 'QUESTION_SET_NOT_FOUND', message: 'Question set not found' } });
   }
