@@ -1,5 +1,6 @@
 const service = require('../services/questionSet.service');
 const hostRepo = require('../repositories/host.repository');
+const { envelope } = require('../utils/paginate');
 const { forbidden } = require('../errors/app-error');
 
 // Resolve the calling user's host record (question sets and sessions are owned
@@ -22,14 +23,26 @@ async function createQuestionSet(req, res) {
 
 async function listQuestionSets(req, res) {
   const hostId = await resolveHostId(req.user.user_id);
-  const result = await service.listQuestionSets(hostId);
-  res.json(result);
+  const isAdmin = req.user.role === 'ADMIN';
+  const { page, limit, sort, order, q } = req.query;
+  const result = await service.listQuestionSets(hostId, isAdmin, {
+    page: page ? Number(page) : undefined,
+    limit: limit ? Number(limit) : undefined,
+    sort,
+    order,
+    q,
+  });
+  res.json(envelope(result.rows.map(r => r.toJSON()), result.count, {
+    page: result.page || 1,
+    limit: result.limit || 10,
+  }));
 }
 
 async function getQuestionSet(req, res) {
   const { id } = req.params;
   const hostId = await resolveHostId(req.user.user_id);
-  const result = await service.getQuestionSet(Number(id), hostId);
+  const isAdmin = req.user.role === 'ADMIN';
+  const result = await service.getQuestionSet(Number(id), hostId, isAdmin, req.query.include);
   if (!result) {
     return res.status(404).json({ error: { code: 'QUESTION_SET_NOT_FOUND', message: 'Question set not found' } });
   }

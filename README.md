@@ -57,12 +57,25 @@ Base URL: `http://localhost:3001/api/v1`
 |---|---|---|---|
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
-| POST | /auth/login | Host logs in, gets JWT | 200 |
+| POST | /auth/register | Register a new account (always PLAYER) | 201 |
+| POST | /auth/login | Log in, get JWT | 200 |
+| GET | /auth/me | Get current account | 200 |
+| GET | /users | List all accounts (Admin) | 200 |
+| PATCH | /users/{id} | Change account role (Admin) | 200 |
+| GET | /question-sets | List question sets (paged, filtered, sorted) | 200 |
 | POST | /question-sets | Create a question set (Host) | 201 |
-| GET | /question-sets | List host's question sets | 200 |
-| GET | /question-sets/{id} | Read one set (includes correct choices) | 200 |
+| GET | /question-sets/{id} | Read one set | 200 |
+| GET | /question-sets/{id}?include=questions | Read one set with questions and choices | 200 |
 | PATCH | /question-sets/{id} | Edit a set | 200 |
 | DELETE | /question-sets/{id} | Delete a set | 200 |
+| PUT | /question-sets/{id}/cover | Upload cover image (Host) | 200 |
+| GET | /question-sets/{setId}/questions | List questions in a set (paged, filtered, sorted) | 200 |
+| POST | /question-sets/{setId}/questions | Create a question with choices (Host) | 201 |
+| PATCH | /question-sets/{setId}/questions/{questionId} | Edit a question | 200 |
+| DELETE | /question-sets/{setId}/questions/{questionId} | Delete a question | 204 |
+| GET | /question-sets/{setId}/questions/{questionId}/choices | List choices for a question | 200 |
+| PATCH | /question-sets/{setId}/questions/{questionId}/choices/{choiceId} | Edit a choice | 200 |
+| DELETE | /question-sets/{setId}/questions/{questionId}/choices/{choiceId} | Delete a choice | 204 |
 | POST | /sessions | Create a session and get join code (Host) | 201 |
 | GET | /sessions/{code} | Host reviews session results | 200 |
 | PATCH | /sessions/{code} | Host ends session | 200 |

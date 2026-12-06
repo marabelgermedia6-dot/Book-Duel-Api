@@ -215,14 +215,14 @@ async function submitAnswer({ sessionId, playerId, questionId, choiceIndex }) {
   }
 
   const choices = await Choice.findAll({ where: { question_id: questionId } });
-  if (choiceIndex < 0 || choiceIndex >= choices.length) {
+  const choice = choices.find((c) => c.choice_id === choiceIndex);
+  if (!choice) {
     const err = new Error('Invalid choice index');
     err.status = 400;
     err.code = 'VALIDATION_FAILED';
     throw err;
   }
 
-  const choice = choices[choiceIndex];
   const isCorrect = choice.is_correct;
 
   // Save answer with pending values (will be resolved after round closes)
