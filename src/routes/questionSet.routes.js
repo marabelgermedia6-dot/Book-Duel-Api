@@ -1,10 +1,10 @@
 const { Router } = require('express');
 const ctrl = require('../controllers/questionSet.controller');
-const { requireAuth } = require('../middlewares/auth');
+const { requireUser } = require('../middlewares/require-user');
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireUser('HOST', 'ADMIN'));
 
 router.post('/', ctrl.createQuestionSet);
 router.get('/', ctrl.listQuestionSets);

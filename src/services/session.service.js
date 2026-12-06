@@ -77,7 +77,7 @@ async function endSession(sessionId, hostId) {
   return sessionRepo.endSession(session, 'host_ended');
 }
 
-async function joinSession(code, nickname) {
+async function joinSession(code, nickname, userId) {
   const session = await sessionRepo.findSessionByCodeWithPlayers(code);
   if (!session) {
     const err = new Error('Session not found');
@@ -97,7 +97,7 @@ async function joinSession(code, nickname) {
     err.code = 'SESSION_FULL';
     throw err;
   }
-  const result = await sessionPlayerRepo.joinSession(session.session_id, nickname);
+  const result = await sessionPlayerRepo.joinSession(session.session_id, nickname, userId);
   if (result.error) {
     const err = new Error(result.error);
     err.status = result.error === 'NICKNAME_TAKEN' ? 409 : 400;

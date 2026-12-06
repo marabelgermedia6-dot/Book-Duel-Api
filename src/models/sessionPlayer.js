@@ -18,6 +18,13 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       validate: { len: [2, 20] },
     },
+    user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: { model: 'users', key: 'user_id' },
+      onUpdate: 'CASCADE',
+      onDelete: 'SET NULL',
+    },
     hp: {
       type: DataTypes.SMALLINT,
       allowNull: false,

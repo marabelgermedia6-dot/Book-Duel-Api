@@ -1,6 +1,6 @@
 const { SessionPlayer, Session, Round, Answer, Question, Choice } = require('../models');
 
-async function joinSession(sessionId, nickname) {
+async function joinSession(sessionId, nickname, userId) {
   const session = await Session.findByPk(sessionId);
   if (!session) return { error: 'SESSION_NOT_FOUND' };
   if (session.status !== 'waiting' && session.status !== 'playing') return { error: 'SESSION_NOT_JOINABLE' };
@@ -10,7 +10,7 @@ async function joinSession(sessionId, nickname) {
   });
   if (existing) return { error: 'NICKNAME_TAKEN' };
 
-  const player = await SessionPlayer.create({ session_id: sessionId, nickname });
+  const player = await SessionPlayer.create({ session_id: sessionId, nickname, user_id: userId || null });
   return { player };
 }
 
@@ -20,6 +20,10 @@ async function findPlayerById(playerId) {
 
 async function findPlayerBySessionAndNickname(sessionId, nickname) {
   return SessionPlayer.findOne({ where: { session_id: sessionId, nickname } });
+}
+
+async function findPlayerBySessionAndUser(sessionId, userId) {
+  return SessionPlayer.findOne({ where: { session_id: sessionId, user_id: userId } });
 }
 
 async function updatePlayerScoreAndHP(playerId, scoreDelta, hpDelta) {
@@ -72,6 +76,7 @@ module.exports = {
   joinSession,
   findPlayerById,
   findPlayerBySessionAndNickname,
+  findPlayerBySessionAndUser,
   updatePlayerScoreAndHP,
   setPlayerAsWinner,
   getLeaderboard,
