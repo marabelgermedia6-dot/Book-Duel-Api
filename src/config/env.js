@@ -1,15 +1,15 @@
 // Loads .env once and fails fast when a required key is missing.
 require('dotenv').config({ quiet: true });
 
+// When DATABASE_URL is set (Render), the five DB_ keys are not required.
+const dbRequired = process.env.DATABASE_URL
+  ? []
+  : ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
 const REQUIRED = [
-  'DB_HOST',
-  'DB_PORT',
-  'DB_NAME',
-  'DB_USER',
-  'DB_PASSWORD',
   'HUB_API_KEY',
   'JWT_SECRET',
   'CORS_ORIGINS',
+  ...dbRequired,
 ];
 const missing = REQUIRED.filter((key) => !process.env[key]);
 
@@ -33,6 +33,20 @@ const corsOrigins = process.env.CORS_ORIGINS
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// Database config: DATABASE_URL takes precedence (Render), otherwise individual keys.
+const dbConfig = process.env.DATABASE_URL
+  ? {
+      url: process.env.DATABASE_URL,
+      ssl: process.env.DB_SSL === 'true',
+    }
+  : {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    name: process.env.DB_NAME,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+  };
+
 module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 3001,
@@ -43,11 +57,5 @@ module.exports = {
   },
   bcryptRounds,
   corsOrigins,
-  db: {
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-  },
+  db: dbConfig,
 };
