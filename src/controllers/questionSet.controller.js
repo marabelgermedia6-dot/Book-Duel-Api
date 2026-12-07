@@ -75,7 +75,7 @@ async function deleteQuestionSet(req, res) {
   if (!result) {
     return res.status(404).json({ error: { code: 'QUESTION_SET_NOT_FOUND', message: 'Question set not found' } });
   }
-  res.status(200).json({ message: 'Question set deleted' });
+  res.status(204).end();
 }
 
 module.exports = { createQuestionSet, listQuestionSets, getQuestionSet, updateQuestionSet, deleteQuestionSet };

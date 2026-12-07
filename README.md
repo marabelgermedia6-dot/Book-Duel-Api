@@ -110,4 +110,13 @@ A player completed the game when they answered all questions in the tournament (
 | npm run db:seed | Loads the seed data |
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
+
+## How to run the tests
+
+| Command | What it does |
+|---|---|
+| npm test | Runs all Jest unit and HTTP tests |
+| npm run test:coverage | Runs tests with coverage report |
+
+Tests use a `_test` database (separate from your development database) that is created and migrated automatically before the test suite runs. The seed data is loaded so seeded accounts (e.g. `HOST001` / `demo123`) can be used in tests.
 | npm run check | Runs the same automatic check that GitHub runs after every push |

@@ -4,7 +4,7 @@ const roundRepo = require('../repositories/round.repository');
 const answerRepo = require('../repositories/answer.repository');
 const questionSetRepo = require('../repositories/questionSet.repository');
 const { sequelize, Question, Choice, Answer, SessionPlayer, Round } = require('../models');
-const { conflict, badRequest, notFound } = require('../errors/app-error');
+const { conflict, badRequest, notFound, forbidden, AppError } = require('../errors/app-error');
 
 // Pure scoring function: no models, no req/res.
 //   points = round(base * (1 - elapsed / (2 * limit)))
@@ -94,10 +94,10 @@ async function joinSession(code, nickname, userId) {
   }
   const result = await sessionPlayerRepo.joinSession(session.session_id, nickname, userId);
   if (result.error) {
-    const err = new Error(result.error);
-    err.status = result.error === 'NICKNAME_TAKEN' ? 409 : 400;
-    err.code = result.error;
-    throw err;
+    if (result.error === 'NICKNAME_TAKEN') {
+      throw conflict('NICKNAME_TAKEN', 'Nickname is already taken');
+    }
+    throw badRequest('VALIDATION_FAILED', result.error);
   }
   return { session, player: result.player };
 }
@@ -204,7 +204,7 @@ async function submitAnswer({ sessionId, playerId, questionId, choiceId }) {
 
   const player = await SessionPlayer.findByPk(playerId);
   if (!player || player.session_id !== sessionId) {
-    throw conflict('PLAYER_ELIMINATED', 'Player not in session');
+    throw new AppError(403, 'PLAYER_ELIMINATED', 'Player not in session');
   }
   if (player.is_eliminated) {
     throw conflict('PLAYER_ELIMINATED', 'Player eliminated');
