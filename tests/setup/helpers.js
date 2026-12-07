@@ -1,15 +1,14 @@
-// Small helpers shared by the HTTP tests.
+// Test helpers: shared values used across test files.
+const env = require('../../src/config/env');
 const request = require('supertest');
 const app = require('../../src/app');
 
-// CHANGE THIS to the demo password your own seeder gives your test accounts (Week 12, Step 2).
-const DEMO_PASSWORD = 'Aklat-Demo-2026';
+// The demo password used by the demo-passwords seeder, so tests can log in
+// seeded accounts (host, player, admin).
+exports.DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'demo123';
 
-// Logs in a seeded account and returns its "Authorization" header value.
-async function bearer(schoolId) {
-  const res = await request(app).post('/api/v1/auth/login').send({ school_id: schoolId, password: DEMO_PASSWORD });
-  if (res.status !== 200) throw new Error(`login of ${schoolId} answered ${res.status}`);
-  return `Bearer ${res.body.token}`;
-}
+// The test database name (used by global-setup.js).
+exports.TEST_DB_NAME = `${env.db.name}_test`;
 
-module.exports = { app, request, bearer };
+exports.app = app;
+exports.request = request;
