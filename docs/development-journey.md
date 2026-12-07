@@ -30,6 +30,16 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M3 · Gameplay
 
+- Dates worked: Dec 6-7, 2026 · Time spent: [hours]
+- Goal: Implement server-timed scoring gameplay: next-question-only, one answer per question (409), shared-rank leaderboard, /results reporting.
+- What I built: `src/services/session.service.js` rewritten with `pointsFor()` pure function (server-timed scoring: base × (1 - elapsed/(2×limit))), `advancePosition()` (only current_position+1 allowed, closes previous round, creates new round), `startRound()` (starts game from waiting or creates next round), `submitAnswer()` (RUNNING check → seated check → current question check → choice check → transaction: insert answer + increment score + mark completed), `getLeaderboard()` (shared ranks: 1,2,2,4); migration `add-question-started-at-to-sessions` (nullable question_started_at), migration `add-current-position-to-sessions` (default 0), migration `add-base-points-to-questions` (default 1000) + `explanation` column; updated `src/models/session.js` (current_position, question_started_at fields), `src/models/question.js` (base_points, explanation fields), `src/models/answer.js` (round_id nullable); `src/controllers/session.controller.js` rewritten (PATCH /:code handles status=playing/ended and current_position, GET /:code/question never leaks is_correct, submitAnswer returns points/elapsed_ms); `src/routes/session.routes.js` (GET /:code/question, PATCH /:code with sessionStatusRules); `src/validators/session.validator.js` (codeParamRule, sessionStatusRules); `src/errors/constraint-map.js` (uq_one_answer → ANSWER_ALREADY_RECORDED); Postman collection: M3 gameplay tests (start game, current question no is_correct, advance position, answer submission, duplicate answer 409, wrong question 409, invalid choice 400).
+- Evidence: pull request link: [pending] · commit hashes: [pending]
+- Problem I hit: [the error or wrong behaviour]
+- How I solved it: [what you tried, what worked, where you found the answer]
+- Decision I made and why: [a rule, a limit or a name, and its cost]
+- Changes to my design set: added question_started_at and current_position to sessions; added base_points and explanation to questions; gameplay uses position-based progression (not round-based random).
+- What I would explain to a classmate: [one idea, in your own words]
+
 ## M4 · Automated tests and server preparation
 
 ## M5 · API documentation and deployment

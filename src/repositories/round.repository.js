@@ -32,6 +32,14 @@ async function closeRound(round) {
   return round.save();
 }
 
+async function closeOpenRound(sessionId) {
+  const result = await Round.update(
+    { status: 'closed', closed_at: new Date() },
+    { where: { session_id: sessionId, status: 'open' } }
+  );
+  return result[0];
+}
+
 async function voidRound(round) {
   round.is_voided = true;
   return round.save();
@@ -72,6 +80,7 @@ module.exports = {
   findRoundById,
   findOpenRound,
   closeRound,
+  closeOpenRound,
   voidRound,
   getAnswersForRound,
   countAlivePlayersWithoutAnswer,

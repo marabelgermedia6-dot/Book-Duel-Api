@@ -5,7 +5,9 @@ const hostRepo = require('../repositories/host.repository');
 const { forbidden } = require('../errors/app-error');
 const { matchedData } = require('express-validator');
 const { answerRules } = require('../validators/auth.validator');
-const { notFound } = require('../errors/app-error');
+const { sessionStatusRules } = require('../validators/session.validator');
+const { notFound, conflict } = require('../errors/app-error');
+const { Question } = require('../models');
 
 // Resolve the calling user's host record (sessions are owned by a host row linked
 // to the user account). Throws 403 when the caller has no host record.
@@ -61,7 +63,37 @@ async function getSession(req, res) {
     deadline_at: r.deadline_at,
     closed_at: r.closed_at,
   }));
-  res.json({ ...session.toJSON(), players, rounds });
+  res.json({ ...session.toJSON(), players, rounds, question_started_at: session.question_started_at });
+}
+
+async function updateSession(req, res) {
+  const { code } = req.params;
+  const hostId = await resolveHostId(req.user.user_id);
+  const session = await sessionService.getSessionByCode(code);
+  if (session.host_id !== hostId) {
+    return res.status(403).json({ error: { code: 'NOT_YOUR_SESSION', message: 'Not your session' } });
+  }
+  const data = matchedData(req, { locations: ['body'] });
+
+  if (data.status === 'ended') {
+    const updated = await sessionService.endSession(session.session_id, hostId);
+    return res.json(updated);
+  }
+
+  if (data.status === 'playing') {
+    if (session.status !== 'waiting') {
+      return res.status(409).json({ error: { code: 'SESSION_ALREADY_STARTED', message: 'Session already started or ended' } });
+    }
+    const started = await sessionService.startSession(session.session_id);
+    return res.json({ session_code: started.join_code, status: started.status, current_position: started.current_position, question_started_at: started.question_started_at });
+  }
+
+  if (data.current_position !== undefined) {
+    const advanced = await sessionService.advancePosition(session.session_id, req.user.user_id);
+    return res.json({ session_code: advanced.join_code, status: advanced.status, current_position: advanced.current_position, question_started_at: advanced.question_started_at });
+  }
+
+  return res.status(400).json({ error: { code: 'VALIDATION_FAILED', message: 'status or current_position is required' } });
 }
 
 async function endSession(req, res) {
@@ -97,10 +129,73 @@ async function startRound(req, res) {
     return res.status(403).json({ error: { code: 'NOT_YOUR_SESSION', message: 'Not your session' } });
   }
   const round = await sessionService.startRound(session.session_id);
-  // Eager-load the question for the response.
   const roundWithQuestion = await sessionRepo.findRoundWithQuestion(round.round_id);
   const question = roundWithQuestion.question;
   res.status(201).json({ round_id: roundWithQuestion.round_id, round_no: roundWithQuestion.round_no, question: { question_id: question.question_id, text: question.text, type: question.type, time_limit_sec: question.time_limit_sec, choices: question.choices.map(c => ({ choice_id: c.choice_id, text: c.text, position: c.position })) }, deadline_at: roundWithQuestion.deadline_at });
+}
+
+async function getCurrentQuestion(req, res) {
+  const { code } = req.params;
+  const session = await sessionService.getSessionByCode(code);
+  if (!session) {
+    return res.status(404).json({ error: { code: 'SESSION_NOT_FOUND', message: 'Session not found' } });
+  }
+
+  // Host or seated player can view
+  let isHost = false;
+  let isSeated = false;
+  if (req.user) {
+    try {
+      const hId = await resolveHostId(req.user.user_id);
+      if (session.host_id === hId) isHost = true;
+    } catch {
+      // Not a host
+    }
+    try {
+      await resolvePlayerSeat(session.session_id, req.user.user_id);
+      isSeated = true;
+    } catch {
+      // Not seated
+    }
+  }
+  if (!isHost && !isSeated) {
+    return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You are not part of this game.' } });
+  }
+
+  if (session.status !== 'playing') {
+    return res.status(409).json({ error: { code: 'SESSION_NOT_RUNNING', message: 'The game is not running.' } });
+  }
+
+  const currentQuestionData = session.questionSet.questions.find(
+    (q) => q.position === Number(session.current_position)
+  );
+  if (!currentQuestionData) {
+    return res.status(404).json({ error: { code: 'NO_CURRENT_QUESTION', message: 'No current question.' } });
+  }
+
+  // Load the question with its choices
+  const question = await Question.findByPk(currentQuestionData.question_id, {
+    include: [{ association: 'choices' }],
+  });
+
+  // NEVER send is_correct to non-owners
+  res.json({
+    session_code: session.join_code,
+    current_position: session.current_position,
+    question: {
+      question_id: question.question_id,
+      text: question.text,
+      type: question.type,
+      time_limit_sec: question.time_limit_sec,
+      position: question.position,
+      choices: question.choices.map(c => ({
+        choice_id: c.choice_id,
+        text: c.text,
+        position: c.position,
+      })),
+    },
+    question_started_at: session.question_started_at,
+  });
 }
 
 async function getCurrentRound(req, res) {
@@ -171,20 +266,34 @@ async function submitAnswer(req, res) {
     return res.status(404).json({ error: { code: 'SESSION_NOT_FOUND', message: 'Session not found' } });
   }
   const seat = await resolvePlayerSeat(session.session_id, req.user.user_id);
-  const result = await sessionService.submitAnswer({ sessionId: session.session_id, playerId: seat.session_player_id, questionId: data.question_id, choiceIndex: data.choice_id });
-  if (result.error) {
-    const statusMap = {
-      SESSION_NOT_FOUND: 404,
-      SESSION_ENDED: 409,
-      NO_OPEN_ROUND: 409,
-      ROUND_CLOSED: 409,
-      PLAYER_ELIMINATED: 403,
-      ALREADY_ANSWERED: 409,
-      VALIDATION_FAILED: 400,
-    };
-    return res.status(statusMap[result.error] || 400).json({ error: { code: result.error, message: result.error } });
+  try {
+    const result = await sessionService.submitAnswer({
+      sessionId: session.session_id,
+      playerId: seat.session_player_id,
+      questionId: data.question_id,
+      choiceId: data.choice_id,
+    });
+    res.status(201).json({
+      answer_id: result.answer.answer_id,
+      is_correct: result.isCorrect,
+      points: result.points,
+      elapsed_ms: result.elapsedMs,
+    });
+  } catch (error) {
+    // AppError from the service (e.g. NOT_NEXT_QUESTION, SESSION_ENDED)
+    if (error.status && error.code) {
+      return res.status(error.status).json({ error: { code: error.code, message: error.message } });
+    }
+    // Database unique constraint violation → 409 ANSWER_ALREADY_RECORDED
+    if (error.name === 'SequelizeUniqueConstraintError' || (error.parent && error.parent.code === '23505')) {
+      const constraint = error.parent && error.parent.constraint ? error.parent.constraint : (error.fields ? Object.keys(error.fields)[0] : null);
+      const mapped = {
+        uq_one_answer: { status: 409, code: 'ANSWER_ALREADY_RECORDED', message: 'You have already answered this question.' },
+      }[constraint] || { status: 409, code: 'CONSTRAINT_VIOLATION', message: 'The request conflicts with a database constraint.' };
+      return res.status(mapped.status).json({ error: { code: mapped.code, message: mapped.message } });
+    }
+    throw error;
   }
-  res.status(201).json({ answer_id: result.answer.answer_id, is_correct: result.isCorrect });
 }
 
 async function getLeaderboard(req, res) {
@@ -193,16 +302,14 @@ async function getLeaderboard(req, res) {
   if (!session) {
     return res.status(404).json({ error: { code: 'SESSION_NOT_FOUND', message: 'Session not found' } });
   }
-  const leaderboard = await sessionPlayerRepo.getLeaderboard(session.session_id);
+  const leaderboard = await sessionService.getLeaderboard(session.session_id);
   res.json(leaderboard.map(p => ({
     session_player_id: p.session_player_id,
     nickname: p.nickname,
-    hp: p.hp,
     score: p.score,
-    is_eliminated: p.is_eliminated,
-    is_winner: p.is_winner,
+    completed: p.completed,
     rank: p.rank,
   })));
 }
 
-module.exports = { createSession, getSession, endSession, joinSession, startRound, getCurrentRound, submitAnswer, getLeaderboard };
+module.exports = { createSession, getSession, updateSession, endSession, joinSession, startRound, getCurrentQuestion, getCurrentRound, submitAnswer, getLeaderboard };

@@ -13,6 +13,12 @@ module.exports = {
     code: 'EMAIL_TAKEN',
     message: 'An account with this email already exists.',
   },
+  // answers table: one answer per player per question (via round)
+  uq_one_answer: {
+    status: 409,
+    code: 'ANSWER_ALREADY_RECORDED',
+    message: 'You have already answered this question.',
+  },
   // Generic fallback for any constraint not listed above.
   __default: {
     status: 409,
