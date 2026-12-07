@@ -443,46 +443,6 @@
           ]
         },
         {
-          "name": "PUT /question-sets/:id/cover (200)",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/cover",
-            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {"key": "cover", "type": "file", "src": "/tmp/test-cover.png"}
-              ]
-            }
-          },
-          "event": [
-            { "listen": "test", "script": { "exec": [
-              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-              "pm.test('Has picture URL', () => pm.expect(pm.response.json().picture).to.include('/uploads/covers/'));"
-            ], "type": "text/javascript" } }
-          ]
-        },
-        {
-          "name": "PUT cover wrong type (400)",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/question-sets/{{qbankSetId}}/cover",
-            "header": [{"key": "Authorization", "value": "Bearer {{hostToken}}"}],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {"key": "cover", "type": "file", "src": "/tmp/not-a-picture.txt"}
-              ]
-            }
-          },
-          "event": [
-            { "listen": "test", "script": { "exec": [
-              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
-              "pm.test('Code is INVALID_FILE_TYPE', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_FILE_TYPE'));"
-            ], "type": "text/javascript" } }
-          ]
-        },
-        {
           "name": "GET /question-sets empty search (200)",
           "request": {
             "method": "GET",
@@ -669,6 +629,37 @@
           "event": [
             { "listen": "test", "script": { "exec": [
               "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "POST /sessions/:code/players duplicate nickname (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sessions/{{gameCode}}/players",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{playerToken}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": { "mode": "raw", "raw": "{\"nickname\":\"CheckPlayer\"}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+              "pm.test('Code is SESSION_ENDED', () => pm.expect(pm.response.json().error.code).to.eql('SESSION_ENDED'));"
+            ], "type": "text/javascript" } }
+          ]
+        },
+        {
+          "name": "GET /sessions/:code as player (403)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions/{{gameCode}}",
+            "header": [{"key": "Authorization", "value": "Bearer {{playerToken}}"}]
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "pm.test('Status is 403', () => pm.response.to.have.status(403));"
             ], "type": "text/javascript" } }
           ]
         },

@@ -34,6 +34,15 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       validate: { min: 1, max: 50 },
     },
+    base_points: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 1000,
+    },
+    explanation: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
   }, {
     tableName: 'questions',
     timestamps: false,

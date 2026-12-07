@@ -54,6 +54,10 @@ async function startSession(session) {
   return session.save();
 }
 
+async function updateSessionPosition(session) {
+  return session.save();
+}
+
 async function endSession(session, reason) {
   session.status = 'ended';
   session.end_reason = reason;
@@ -130,4 +134,5 @@ module.exports = {
   findOpenRound,
   findRoundWithQuestion,
   findSessionByCodeWithPlayers,
+  updateSessionPosition,
 };
