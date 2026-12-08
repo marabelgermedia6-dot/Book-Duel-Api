@@ -120,3 +120,23 @@ A player completed the game when they answered all questions in the tournament (
 
 Tests use a `_test` database (separate from your development database) that is created and migrated automatically before the test suite runs. The seed data is loaded so seeded accounts (e.g. `HOST001` / `demo123`) can be used in tests.
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Live API
+
+[![CS 313 check](https://github.com/marabelgermedia6-dot/Book-Duel-Api/actions/workflows/check.yml/badge.svg)](https://github.com/marabelgermedia6-dot/Book-Duel-Api/actions/workflows/check.yml)
+
+Live API: https://book-duel-marabelgermedia6-dot.onrender.com/api/v1
+
+API documentation (Swagger UI): `https://book-duel-marabelgermedia6-dot.onrender.com/api/v1/docs/`
+
+## Deploying to Render
+
+1. Sign in to [render.com](https://render.com) with your GitHub account.
+2. Click **New > Blueprint** and select this repository.
+3. Render reads `render.yaml`. Set the four `sync: false` values in the dashboard:
+   - `HUB_API_KEY` — a long random string (48+ hex chars)
+   - `CORS_ORIGINS` — e.g. `http://localhost:5173`
+   - `ADMIN_SCHOOL_ID` — your school ID
+   - `ADMIN_PASSWORD` — at least 12 characters
+4. Click **Apply**. Render creates the web service and PostgreSQL database, runs migrations on start, and creates the first admin from the env vars.
+5. Wake the service by opening `/api/v1/health` (first call may take ~1 minute on the free tier).

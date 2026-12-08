@@ -3,16 +3,16 @@
 # (the check needs at least 15 operations, each with a summary and its responses).
 openapi: 3.0.3
 info:
-  title: CHANGE_ME Your Game API
+  title: Book Duel API
   version: 1.0.0
   description: >
-    CHANGE_ME: one paragraph about your game. Implements Hub Contract v1.3. Every error answers { "error": { "code",
+    Book Duel - a literary tournament game for the SorSU Bulan Campus library.
+    Implements Hub Contract v1.3. Every error answers { "error": { "code",
     "message" } }.
-
 
     Log in with POST /auth/login, then click Authorize and paste the token.
   contact:
-    name: CHANGE_ME your name (your GitHub username)
+    name: Marabel Ginga Germedia (marabelgermedia6-dot)
 servers:
   - url: /api/v1
     description: This server
@@ -20,6 +20,11 @@ tags:
   - name: Hub Contract
     description: The endpoints every game provides to the Library Game Hub
   - name: Accounts
+    description: User accounts and authentication
+  - name: Question Bank
+    description: Question sets, questions, and answer choices
+  - name: Gameplay
+    description: Game sessions, players, rounds, and answers
 components:
   securitySchemes:
     bearerAuth:
@@ -140,6 +145,204 @@ components:
         pages:
           type: integer
           example: 3
+    QuestionSet:
+      type: object
+      properties:
+        question_set_id:
+          type: integer
+          example: 1
+        host_id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Philippine Literature
+        description:
+          type: string
+          example: Questions about famous Filipino literary works
+        subject:
+          type: string
+          example: Literature
+        grade_level:
+          type: string
+          example: College
+        picture:
+          type: string
+          example: /uploads/covers/set-1-abcd1234.png
+        created_at:
+          type: string
+          format: date-time
+    Question:
+      type: object
+      properties:
+        question_id:
+          type: integer
+          example: 1
+        question_set_id:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: Who wrote "Noli Me Tangere"?
+        type:
+          type: string
+          example: multiple_choice
+        time_limit_sec:
+          type: integer
+          example: 20
+        position:
+          type: integer
+          example: 1
+        base_points:
+          type: integer
+          example: 1000
+        explanation:
+          type: string
+          example: Jose Rizal wrote Noli Me Tangere in 1887.
+    Choice:
+      type: object
+      properties:
+        choice_id:
+          type: integer
+          example: 1
+        question_id:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: Jose Rizal
+        position:
+          type: integer
+          example: 0
+        is_correct:
+          type: boolean
+          example: true
+    Session:
+      type: object
+      properties:
+        session_id:
+          type: integer
+          example: 1
+        host_id:
+          type: integer
+          example: 1
+        question_set_id:
+          type: integer
+          example: 1
+        join_code:
+          type: string
+          example: 482913
+        status:
+          type: string
+          example: waiting
+        end_reason:
+          type: string
+          example: host_ended
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+        question_started_at:
+          type: string
+          format: date-time
+        current_position:
+          type: integer
+          example: 0
+    SessionPlayer:
+      type: object
+      properties:
+        session_player_id:
+          type: integer
+          example: 1
+        session_id:
+          type: integer
+          example: 1
+        user_id:
+          type: integer
+          example: 1
+        nickname:
+          type: string
+          example: Player One
+        score:
+          type: integer
+          example: 0
+        hp:
+          type: integer
+          example: 5
+        is_eliminated:
+          type: boolean
+          example: false
+        is_winner:
+          type: boolean
+          example: false
+        joined_at:
+          type: string
+          format: date-time
+        completed:
+          type: boolean
+          example: false
+    Round:
+      type: object
+      properties:
+        round_id:
+          type: integer
+          example: 1
+        session_id:
+          type: integer
+          example: 1
+        question_id:
+          type: integer
+          example: 1
+        round_no:
+          type: integer
+          example: 1
+        status:
+          type: string
+          example: open
+        is_voided:
+          type: boolean
+          example: false
+        started_at:
+          type: string
+          format: date-time
+        deadline_at:
+          type: string
+          format: date-time
+        closed_at:
+          type: string
+          format: date-time
+    Answer:
+      type: object
+      properties:
+        answer_id:
+          type: integer
+          example: 1
+        round_id:
+          type: integer
+          example: 1
+        session_player_id:
+          type: integer
+          example: 1
+        question_id:
+          type: integer
+          example: 1
+        choice_id:
+          type: integer
+          example: 1
+        is_correct:
+          type: boolean
+          example: true
+        score_earned:
+          type: integer
+          example: 750
+        answered_at:
+          type: string
+          format: date-time
 paths:
   /health:
     get:
@@ -153,11 +356,11 @@ paths:
             application/json:
               example:
                 status: ok
-                service: aklat-arena-api
-                version: 1.4.0
+                service: book-duel-api
+                version: 1.0.0
                 database: up
                 uptime_seconds: 42
-                timestamp: 2026-11-25T02:00:00.000Z
+                timestamp: 2026-12-08T00:00:00.000Z
         "503":
           description: The database cannot be reached
   /game-info:
@@ -171,13 +374,13 @@ paths:
           content:
             application/json:
               example:
-                slug: your-game-slug
-                name: Your Game
-                team: Your group (3-1)
-                developer: your-github-username
-                description: One sentence.
+                slug: book-duel
+                name: Book Duel
+                team: Team C3 (3-1)
+                developer: marabelgermedia6-dot
+                description: Book Duel - a literary tournament game for the SorSU Bulan Campus library
                 min_players: 2
-                max_players: 60
+                max_players: 30
                 version: 1.0.0
   /results:
     get:
@@ -196,7 +399,6 @@ paths:
       responses:
         "200":
           description: The finished games
-          oldest first: null
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -221,17 +423,17 @@ paths:
               properties:
                 school_id:
                   type: string
-                  pattern: ^\d{4}-\d{4}$
+                  pattern: ^[A-Za-z0-9-]+$
                   example: 2099-3001
                 full_name:
                   type: string
                   minLength: 2
-                  maxLength: 100
+                  maxLength: 120
                   example: Nina Cruz
                 email:
                   type: string
                   format: email
-                  example: nina@aklatarena.test
+                  example: nina@sorsu.edu.ph
                 password:
                   type: string
                   minLength: 8
@@ -272,7 +474,7 @@ paths:
                   example: 2099-0001
                 password:
                   type: string
-                  example: Aklat-Demo-2026
+                  example: Demo-Pass-2026
       responses:
         "200":
           description: Logged in
@@ -281,18 +483,17 @@ paths:
               example:
                 token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.sig
                 token_type: Bearer
-                expires_in: 1h
+                expires_in: 3600
                 user:
                   user_id: 1
                   school_id: 2099-0001
-                  full_name: Maria Ong
-                  email: maria.ong@aklatarena.test
-                  role: HOST
+                  full_name: Marabel Ginga Germedia
+                  email: marabelgermedia6@gmail.com
+                  role: host
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          description: INVALID_CREDENTIALS
-          the same answer for an unknown school ID and a wrong password: null
+          description: INVALID_CREDENTIALS - the same answer for an unknown school ID and a wrong password
   /auth/me:
     get:
       tags:
@@ -312,3 +513,907 @@ paths:
                     $ref: "#/components/schemas/User"
         "401":
           $ref: "#/components/responses/Unauthorized"
+  /users:
+    get:
+      tags:
+        - Accounts
+      summary: List all accounts (Admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All accounts
+          content:
+            application/json:
+              example:
+                users:
+                  - user_id: 1
+                    school_id: HOST001
+                    email: marabelgermedia6@gmail.com
+                    role: ADMIN
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /users/{id}:
+    patch:
+      tags:
+        - Accounts
+      summary: Change an account role (Admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - role
+              properties:
+                role:
+                  type: string
+                  enum:
+                    - PLAYER
+                    - HOST
+                    - ADMIN
+                  example: HOST
+      responses:
+        "200":
+          description: Role changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: CANNOT_CHANGE_OWN_ROLE
+  /question-sets:
+    get:
+      tags:
+        - Question Bank
+      summary: List question sets (paged, filtered, sorted)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - title
+              - subject
+              - grade_level
+              - created_at
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paged list of question sets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/QuestionSet"
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Question Bank
+      summary: Create a question set (Host)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 80
+                  example: Philippine Literature
+                description:
+                  type: string
+                  example: Questions about famous Filipino literary works
+                subject:
+                  type: string
+                  example: Literature
+                grade_level:
+                  type: string
+                  example: College
+      responses:
+        "201":
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /question-sets/{id}:
+    get:
+      tags:
+        - Question Bank
+      summary: Read one question set (optionally with questions and choices)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: include
+          in: query
+          schema:
+            type: string
+            enum:
+              - questions
+      responses:
+        "200":
+          description: The question set
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Question Bank
+      summary: Edit a question set (Host only, frozen sets return 409)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 80
+                description:
+                  type: string
+                subject:
+                  type: string
+                grade_level:
+                  type: string
+      responses:
+        "200":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: QUESTION_SET_FROZEN
+    delete:
+      tags:
+        - Question Bank
+      summary: Delete a question set (Host only, frozen sets return 409)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: QUESTION_SET_FROZEN
+  /question-sets/{id}/cover:
+    put:
+      tags:
+        - Question Bank
+      summary: Upload a cover image (PNG or JPEG, at most 1 MB)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                cover:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Cover uploaded
+          content:
+            application/json:
+              example:
+                picture: /uploads/covers/set-1-abcd1234.png
+        "400":
+          description: INVALID_FILE_TYPE or COVER_REQUIRED
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          description: FILE_TOO_LARGE
+  /question-sets/{setId}/questions:
+    get:
+      tags:
+        - Question Bank
+      summary: List questions in a set (paged, filtered, sorted)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - position
+              - text
+              - type
+              - time_limit_sec
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paged list of questions
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags:
+        - Question Bank
+      summary: Create a question with its choices (in a transaction)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+                - choices
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+                type:
+                  type: string
+                  enum:
+                    - multiple_choice
+                    - true_false
+                time_limit_sec:
+                  type: integer
+                  minimum: 5
+                  maximum: 60
+                choices:
+                  type: array
+                  minItems: 2
+                  maxItems: 6
+                  items:
+                    type: object
+                    required:
+                      - text
+                      - is_correct
+                    properties:
+                      text:
+                        type: string
+                        minLength: 1
+                        maxLength: 120
+                      is_correct:
+                        type: boolean
+      responses:
+        "201":
+          description: Created
+        "400":
+          description: VALIDATION_FAILED or QUESTION_NEEDS_ONE_CORRECT
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: QUESTION_SET_FROZEN
+  /question-sets/{setId}/questions/{questionId}:
+    get:
+      tags:
+        - Question Bank
+      summary: Read one question with its choices
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The question with choices
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Question Bank
+      summary: Edit a question (frozen sets return 409)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+                type:
+                  type: string
+                  enum:
+                    - multiple_choice
+                    - true_false
+                time_limit_sec:
+                  type: integer
+                  minimum: 5
+                  maximum: 60
+      responses:
+        "200":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: QUESTION_SET_FROZEN
+    delete:
+      tags:
+        - Question Bank
+      summary: Delete a question (frozen sets return 409)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: QUESTION_SET_FROZEN
+  /question-sets/{setId}/questions/{questionId}/choices:
+    get:
+      tags:
+        - Question Bank
+      summary: List choices for a question
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of choices
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /question-sets/{setId}/questions/{questionId}/choices/{choiceId}:
+    patch:
+      tags:
+        - Question Bank
+      summary: Edit a choice (frozen sets return 409)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: choiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                is_correct:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated
+        "400":
+          description: VALIDATION_FAILED or QUESTION_NEEDS_ONE_CORRECT
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: QUESTION_SET_FROZEN
+    delete:
+      tags:
+        - Question Bank
+      summary: Delete a choice (frozen sets return 409)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: setId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: choiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: QUESTION_SET_FROZEN
+  /sessions:
+    post:
+      tags:
+        - Gameplay
+      summary: Create a session and get join code (Host)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - questionSetId
+              properties:
+                questionSetId:
+                  type: integer
+                  example: 1
+      responses:
+        "201":
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /sessions/{code}:
+    get:
+      tags:
+        - Gameplay
+      summary: Host reviews session results
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+          example: 482913
+      responses:
+        "200":
+          description: The session with players and rounds
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Gameplay
+      summary: "Start the game (status: playing) or close it (status: ended)"
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 482913
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - playing
+                    - ended
+                current_position:
+                  type: integer
+                  minimum: 1
+      responses:
+        "200":
+          description: Started or closed
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: SESSION_ALREADY_STARTED, NO_MORE_QUESTIONS, or SESSION_ENDED
+  /sessions/{code}/players:
+    post:
+      tags:
+        - Gameplay
+      summary: Player joins with nickname
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[1-9]\d{5}$
+            example: 482913
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nickname
+              properties:
+                nickname:
+                  type: string
+                  minLength: 2
+                  maxLength: 30
+                  example: Player One
+      responses:
+        "201":
+          description: Joined
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: ALREADY_IN_GAME, SESSION_ENDED, SESSION_FULL, or NICKNAME_TAKEN
+  /sessions/{code}/rounds:
+    post:
+      tags:
+        - Gameplay
+      summary: Host starts next round (question)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 482913
+      responses:
+        "201":
+          description: Round started
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: ROUND_IN_PROGRESS or NO_QUESTIONS_LEFT
+  /sessions/{code}/question:
+    get:
+      tags:
+        - Gameplay
+      summary: Current question and choices (NEVER is_correct for players)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 482913
+      responses:
+        "200":
+          description: Current question
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: SESSION_NOT_RUNNING
+  /sessions/{code}/rounds/current:
+    get:
+      tags:
+        - Gameplay
+      summary: Current round (host view includes is_correct)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 482913
+      responses:
+        "200":
+          description: Current round
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /sessions/{code}/answers:
+    post:
+      tags:
+        - Gameplay
+      summary: Submit an answer (server-timed scoring)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 482913
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question_id
+                - choice_id
+              properties:
+                question_id:
+                  type: integer
+                  example: 1
+                choice_id:
+                  type: integer
+                  example: 1
+      responses:
+        "201":
+          description: Answer recorded
+        "400":
+          description: VALIDATION_FAILED or INVALID_CHOICE
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: SESSION_ENDED, NOT_NEXT_QUESTION, ROUND_CLOSED, PLAYER_ELIMINATED, or ANSWER_ALREADY_RECORDED
+  /sessions/{code}/leaderboard:
+    get:
+      tags:
+        - Gameplay
+      summary: Score leaderboard with shared ranks
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 482913
+      responses:
+        "200":
+          description: Leaderboard
+        "404":
+          $ref: "#/components/responses/NotFound"
