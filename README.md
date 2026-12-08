@@ -125,7 +125,7 @@ Tests use a `_test` database (separate from your development database) that is c
 
 [![CS 313 check](https://github.com/marabelgermedia6-dot/Book-Duel-Api/actions/workflows/check.yml/badge.svg)](https://github.com/marabelgermedia6-dot/Book-Duel-Api/actions/workflows/check.yml)
 
-Live API: https://book-duel-marabelgermedia6-dot.onrender.com/api/v1
+Live API: https://book-duel-api.onrender.com/api/v1
 
 API documentation (Swagger UI): `https://book-duel-marabelgermedia6-dot.onrender.com/api/v1/docs/`
 
