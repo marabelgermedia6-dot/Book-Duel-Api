@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700">
+  <rect width="100%" height="100%" fill="white"/>
+  <text x="500" y="30" font-size="18" font-family="Arial" text-anchor="middle">ERD - Book Duel Database</text>
+  <!-- users -->
+  <rect x="50" y="80" width="160" height="120" fill="none" stroke="black"/>
+  <text x="130" y="100" font-size="14" font-weight="bold" text-anchor="middle">users</text>
+  <line x1="50" y1="115" x2="210" y1="115" stroke="black"/>
+  <text x="55" y="130" font-size="11">user_id PK</text>
+  <text x="55" y="145" font-size="11">school_id UK</text>
+  <text x="55" y="160" font-size="11">full_name</text>
+  <text x="55" y="175" font-size="11">email UK</text>
+  <text x="55" y="190" font-size="11">role</text>
+  <text x="55" y="205" font-size="11">password_hash</text>
+  <!-- hosts -->
+  <rect x="300" y="80" width="160" height="100" fill="none" stroke="black"/>
+  <text x="380" y="100" font-size="14" font-weight="bold" text-anchor="middle">hosts</text>
+  <line x1="300" y1="115" x2="460" y1="115" stroke="black"/>
+  <text x="305" y="130" font-size="11">host_id PK</text>
+  <text x="305" y="145" font-size="11">username UK</text>
+  <text x="305" y="160" font-size="11">password_hash</text>
+  <text x="305" y="175" font-size="11">user_id FK</text>
+  <!-- question_sets -->
+  <rect x="550" y="80" width="180" height="120" fill="none" stroke="black"/>
+  <text x="640" y="100" font-size="14" font-weight="bold" text-anchor="middle">question_sets</text>
+  <line x1="550" y1="115" x2="730" y1="115" stroke="black"/>
+  <text x="555" y="130" font-size="11">question_set_id PK</text>
+  <text x="555" y="145" font-size="11">host_id FK</text>
+  <text x="555" y="160" font-size="11">title</text>
+  <text x="555" y="175" font-size="11">picture</text>
+  <line x1="550" y1="190" x2="730" y1="190" stroke="black"/>
+  <text x="555" y="205" font-size="11">description</text>
+  <text x="555" y="220" font-size="11">subject</text>
+  <text x="555" y="235" font-size="11">grade_level</text>
+  <!-- questions -->
+  <rect x="50" y="260" width="160" height="120" fill="none" stroke="black"/>
+  <text x="130" y="280" font-size="14" font-weight="bold" text-anchor="middle">questions</text>
+  <line x1="50" y1="295" x2="210" y1="295" stroke="black"/>
+  <text x="55" y="310" font-size="11">question_id PK</text>
+  <text x="55" y="325" font-size="11">question_set_id FK</text>
+  <text x="55" y="340" font-size="11">text</text>
+  <text x="55" y="355" font-size="11">type</text>
+  <text x="55" y="370" font-size="11">time_limit_sec</text>
+  <text x="55" y="385" font-size="11">position UK</text>
+  <text x="55" y="400" font-size="11">base_points</text>
+  <text x="55" y="415" font-size="11">explanation</text>
+  <!-- choices -->
+  <rect x="300" y="260" width="160" height="100" fill="none" stroke="black"/>
+  <text x="380" y="280" font-size="14" font-weight="bold" text-anchor="middle">choices</text>
+  <line x1="300" y1="295" x2="460" y1="295" stroke="black"/>
+  <text x="305" y="310" font-size="11">choice_id PK</text>
+  <text x="305" y="325" font-size="11">question_id FK</text>
+  <text x="305" y="340" font-size="11">text</text>
+  <text x="305" y="355" font-size="11">position UK</text>
+  <text x="305" y="370" font-size="11">is_correct</text>
+  <!-- sessions -->
+  <rect x="550" y="260" width="180" height="160" fill="none" stroke="black"/>
+  <text x="640" y="280" font-size="14" font-weight="bold" text-anchor="middle">sessions</text>
+  <line x1="550" y1="295" x2="730" y1="295" stroke="black"/>
+  <text x="555" y="310" font-size="11">session_id PK</text>
+  <text x="555" y="325" font-size="11">host_id FK</text>
+  <text x="555" y="340" font-size="11">question_set_id FK</text>
+  <text x="555" y="355" font-size="11">join_code UK</text>
+  <text x="555" y="370" font-size="11">status</text>
+  <text x="555" y="385" font-size="11">current_position</text>
+  <text x="555" y="400" font-size="11">question_started_at</text>
+  <text x="555" y="415" font-size="11">started_at</text>
+  <text x="555" y="430" font-size="11">ended_at</text>
+  <text x="555" y="445" font-size="11">end_reason</text>
+  <!-- session_players -->
+  <rect x="50" y="420" width="160" height="160" fill="none" stroke="black"/>
+  <text x="130" y="440" font-size="14" font-weight="bold" text-anchor="middle">session_players</text>
+  <line x1="50" y1="455" x2="210" y1="455" stroke="black"/>
+  <text x="55" y="470" font-size="11">session_player_id PK</text>
+  <text x="55" y="485" font-size="11">session_id FK</text>
+  <text x="55" y="500" font-size="11">user_id FK UK1</text>
+  <text x="55" y="515" font-size="11">nickname UK2</text>
+  <text x="55" y="530" font-size="11">score</text>
+  <text x="55" y="545" font-size="11">hp</text>
+  <text x="55" y="560" font-size="11">is_eliminated</text>
+  <text x="55" y="575" font-size="11">is_winner</text>
+  <text x="55" y="590" font-size="11">completed</text>
+  <!-- rounds -->
+  <rect x="300" y="420" width="160" height="140" fill="none" stroke="black"/>
+  <text x="380" y="440" font-size="14" font-weight="bold" text-anchor="middle">rounds</text>
+  <line x1="300" y1="455" x2="460" y1="455" stroke="black"/>
+  <text x="305" y="470" font-size="11">round_id PK</text>
+  <text x="305" y="485" font-size="11">session_id FK</text>
+  <text x="305" y="500" font-size="11">question_id FK UK</text>
+  <text x="305" y="515" font-size="11">round_no UK</text>
+  <text x="305" y="530" font-size="11">status</text>
+  <text x="305" y="545" font-size="11">is_voided</text>
+  <text x="305" y="560" font-size="11">started_at</text>
+  <text x="305" y="575" font-size="11">deadline_at</text>
+  <text x="305" y="590" font-size="11">closed_at</text>
+  <!-- answers -->
+  <rect x="550" y="440" width="180" height="140" fill="none" stroke="black"/>
+  <text x="640" y="460" font-size="14" font-weight="bold" text-anchor="middle">answers</text>
+  <line x1="550" y1="475" x2="730" y1="475" stroke="black"/>
+  <text x="555" y="490" font-size="11">answer_id PK</text>
+  <text x="555" y="505" font-size="11">round_id FK</text>
+  <text x="555" y="520" font-size="11">session_player_id FK UK</text>
+  <text x="555" y="535" font-size="11">choice_id FK</text>
+  <text x="555" y="550" font-size="11">is_correct</text>
+  <text x="555" y="565" font-size="11">damage_taken</text>
+  <text x="555" y="580" font-size="11">score_earned</text>
+  <text x="555" y="595" font-size="11">answered_at</text>
+  <!-- Relationships -->
+  <line x1="210" y1="150" x2="300" y2="120" stroke="black" marker-end="url(#arrow)"/>
+  <text x="260" y="125" font-size="9">1:N</text>
+  <line x1="460" y1="150" x2="550" y2="130" stroke="black" marker-end="url(#arrow)"/>
+  <text x="505" y="125" font-size="9">1:N</text>
+  <line x1="210" y1="310" x2="550" y2="300" stroke="black" marker-end="url(#arrow)"/>
+  <text x="380" y="295" font-size="9">1:N</text>
+  <line x1="130" y1="340" x2="300" y2="340" stroke="black" marker-end="url(#arrow)"/>
+  <text x="215" y="345" font-size="9">1:N</text>
+  <line x1="380" y1="340" x2="640" y2="320" stroke="black" marker-end="url(#arrow)"/>
+  <text x="510" y="315" font-size="9">1:N</text>
+  <line x1="640" y1="360" x2="130" y2="440" stroke="black" marker-end="url(#arrow)"/>
+  <text x="385" y="430" font-size="9">1:N</text>
+  <line x1="640" y1="400" x2="380" y2="480" stroke="black" marker-end="url(#arrow)"/>
+  <text x="490" y="460" font-size="9">1:N</text>
+  <line x1="130" y1="540" x2="640" y2="500" stroke="black" marker-end="url(#arrow)"/>
+  <text x="385" y="530" font-size="9">1:N</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,8 L8,4 z" fill="black"/></marker></defs>
+</svg>
