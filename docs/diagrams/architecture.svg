@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700">
+  <rect width="100%" height="100%" fill="white"/>
+  <text x="500" y="30" font-size="18" font-family="Arial" text-anchor="middle">Architecture Diagram - Book Duel API</text>
+  <!-- Client -->
+  <rect x="50" y="80" width="150" height="100" fill="#e1f5fe" stroke="#01579b" stroke-width="2"/>
+  <text x="125" y="100" font-size="14" font-weight="bold" text-anchor="middle">Client</text>
+  <text x="125" y="120" font-size="11" text-anchor="middle">Browser / Mobile</text>
+  <text x="125" y="140" font-size="11" text-anchor="middle">(HTTP/REST)</text>
+  <text x="125" y="160" font-size="11" text-anchor="middle">JWT Bearer Token</text>
+  <!-- Load Balancer / Render -->
+  <rect x="280" y="80" width="150" height="100" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="355" y="100" font-size="14" font-weight="bold" text-anchor="middle">Render</text>
+  <text x="355" y="120" font-size="11" text-anchor="middle">Load Balancer</text>
+  <text x="355" y="140" font-size="11" text-anchor="middle">CORS + Helmet</text>
+  <text x="355" y="160" font-size="11" text-anchor="middle">trust proxy</text>
+  <!-- Express App -->
+  <rect x="510" y="80" width="150" height="100" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="585" y="100" font-size="14" font-weight="bold" text-anchor="middle">Express App</text>
+  <text x="585" y="120" font-size="11" text-anchor="middle">src/app.js</text>
+  <text x="585" y="140" font-size="11" text-anchor="middle">morgan logging</text>
+  <text x="585" y="160" font-size="11" text-anchor="middle">express.json()</text>
+  <!-- Routes Layer -->
+  <rect x="510" y="200" width="150" height="60" fill="#fff9c4" stroke="#fbc02d" stroke-width="2"/>
+  <text x="585" y="220" font-size="12" font-weight="bold" text-anchor="middle">Routes</text>
+  <text x="585" y="235" font-size="10" text-anchor="middle">auth, question-sets,</text>
+  <text x="585" y="245" font-size="10" text-anchor="middle">sessions, docs</text>
+  <!-- Middleware -->
+  <rect x="510" y="280" width="150" height="60" fill="#fff9c4" stroke="#fbc02d" stroke-width="2"/>
+  <text x="585" y="300" font-size="12" font-weight="bold" text-anchor="middle">Middleware</text>
+  <text x="585" y="315" font-size="10" text-anchor="middle">current-user,</text>
+  <text x="585" y="325" font-size="10" text-anchor="middle">requireUser, validate</text>
+  <!-- Controllers -->
+  <rect x="510" y="360" width="150" height="60" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+  <text x="585" y="380" font-size="12" font-weight="bold" text-anchor="middle">Controllers</text>
+  <text x="585" y="395" font-size="10" text-anchor="middle">matchedData, thin</text>
+  <!-- Services -->
+  <rect x="510" y="440" width="150" height="60" fill="#ffebee" stroke="#c62828" stroke-width="2"/>
+  <text x="585" y="460" font-size="12" font-weight="bold" text-anchor="middle">Services</text>
+  <text x="585" y="475" font-size="10" text-anchor="middle">Business rules,</text>
+  <text x="585" y="485" font-size="10" text-anchor="middle">AppError</text>
+  <!-- Repositories -->
+  <rect x="510" y="520" width="150" height="60" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="585" y="540" font-size="12" font-weight="bold" text-anchor="middle">Repositories</text>
+  <text x="585" y="555" font-size="10" text-anchor="middle">Sequelize queries</text>
+  <!-- Database -->
+  <rect x="740" y="200" width="150" height="240" fill="#fce4ec" stroke="#880e4f" stroke-width="2"/>
+  <text x="815" y="220" font-size="14" font-weight="bold" text-anchor="middle">PostgreSQL</text>
+  <text x="815" y="240" font-size="11" text-anchor="middle">users, hosts,</text>
+  <text x="815" y="255" font-size="11" text-anchor="middle">question_sets,</text>
+  <text x="815" y="270" font-size="11" text-anchor="middle">questions, choices,</text>
+  <text x="815" y="290" font-size="11" text-anchor="middle">sessions,</text>
+  <text x="815" y="305" font-size="11" text-anchor="middle">session_players,</text>
+  <text x="815" y="320" font-size="11" text-anchor="middle">rounds, answers</text>
+  <text x="815" y="340" font-size="11" text-anchor="middle">UNIQUE, CHECK, FK</text>
+  <text x="815" y="355" font-size="11" text-anchor="middle">constraints</text>
+  <!-- Connections -->
+  <line x1="125" y1="180" x2="280" y2="130" stroke="black" marker-end="url(#arrow)"/>
+  <text x="200" y="125" font-size="10">HTTPS</text>
+  <line x1="355" y1="180" x2="510" y2="130" stroke="black" marker-end="url(#arrow)"/>
+  <text x="420" y="125" font-size="10">HTTPS</text>
+  <line x1="585" y1="180" x2="585" y2="200" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="585" y1="260" x2="585" y2="280" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="585" y1="340" x2="585" y2="360" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="585" y1="420" x2="585" y2="440" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="585" y1="500" x2="585" y2="520" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="585" y1="580" x2="740" y2="320" stroke="black" marker-end="url(#arrow)"/>
+  <text x="670" y="340" font-size="10">Sequelize queries</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,8 L8,4 z" fill="black"/></marker></defs>
+</svg>

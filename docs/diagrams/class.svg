@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700">
+  <rect width="100%" height="100%" fill="white"/>
+  <text x="400" y="30" font-size="20" font-family="Arial" text-anchor="middle">Class Diagram - Book Duel API</text>
+  <!-- User class -->
+  <rect x="50" y="80" width="150" height="200" fill="none" stroke="black"/>
+  <text x="125" y="100" font-size="14" font-weight="bold" text-anchor="middle">User</text>
+  <line x1="50" y1="115" x2="200" y1="115" stroke="black"/>
+  <text x="55" y="130" font-size="11">+ user_id: int</text>
+  <text x="55" y="145" font-size="11">+ school_id: string</text>
+  <text x="55" y="160" font-size="11">+ full_name: string</text>
+  <text x="55" y="175" font-size="11">+ email: string</text>
+  <text x="55" y="190" font-size="11">+ role: string</text>
+  <text x="55" y="205" font-size="11">+ password_hash: string</text>
+  <line x1="50" y1="215" x2="200" y1="215" stroke="black"/>
+  <text x="55" y="230" font-size="11">+ register()</text>
+  <text x="55" y="245" font-size="11">+ login()</text>
+  <!-- Host class -->
+  <rect x="280" y="80" width="150" height="140" fill="none" stroke="black"/>
+  <text x="355" y="100" font-size="14" font-weight="bold" text-anchor="middle">Host</text>
+  <line x1="280" y1="115" x2="430" y1="115" stroke="black"/>
+  <text x="285" y="130" font-size="11">+ host_id: int</text>
+  <text x="285" y="145" font-size="11">+ username: string</text>
+  <text x="285" y="160" font-size="11">+ password_hash: string</text>
+  <text x="285" y="175" font-size="11">+ user_id: int</text>
+  <line x1="280" y1="185" x2="430" y1="185" stroke="black"/>
+  <text x="285" y="200" font-size="11">+ createQuestionSet()</text>
+  <text x="285" y="215" font-size="11">+ createSession()</text>
+  <!-- QuestionSet -->
+  <rect x="510" y="80" width="150" height="100" fill="none" stroke="black"/>
+  <text x="585" y="100" font-size="14" font-weight="bold" text-anchor="middle">QuestionSet</text>
+  <line x1="510" y1="115" x2="660" y1="115" stroke="black"/>
+  <text x="515" y="130" font-size="11">+ question_set_id: int</text>
+  <text x="515" y="145" font-size="11">+ title: string</text>
+  <text x="515" y="160" font-size="11">+ picture: string</text>
+  <line x1="510" y1="170" x2="660" y1="170" stroke="black"/>
+  <text x="515" y="185" font-size="11">+ host_id: int</text>
+  <!-- Question -->
+  <rect x="50" y="280" width="150" height="140" fill="none" stroke="black"/>
+  <text x="125" y="300" font-size="14" font-weight="bold" text-anchor="middle">Question</text>
+  <line x1="50" y1="315" x2="200" y1="315" stroke="black"/>
+  <text x="55" y="330" font-size="11">+ question_id: int</text>
+  <text x="55" y="345" font-size="11">+ text: string</text>
+  <text x="55" y="360" font-size="11">+ type: string</text>
+  <text x="55" y="375" font-size="11">+ time_limit_sec: int</text>
+  <text x="55" y="390" font-size="11">+ position: int</text>
+  <text x="55" y="405" font-size="11">+ base_points: int</text>
+  <line x1="50" y1="415" x2="200" y1="415" stroke="black"/>
+  <text x="55" y="430" font-size="11">+ question_set_id: int</text>
+  <!-- Choice -->
+  <rect x="280" y="280" width="150" height="120" fill="none" stroke="black"/>
+  <text x="355" y="300" font-size="14" font-weight="bold" text-anchor="middle">Choice</text>
+  <line x1="280" y1="315" x2="430" y1="315" stroke="black"/>
+  <text x="285" y="330" font-size="11">+ choice_id: int</text>
+  <text x="285" y="345" font-size="11">+ text: string</text>
+  <text x="285" y="360" font-size="11">+ position: int</text>
+  <text x="285" y="375" font-size="11">+ is_correct: bool</text>
+  <line x1="280" y1="385" x2="430" y1="385" stroke="black"/>
+  <text x="285" y="400" font-size="11">+ question_id: int</text>
+  <!-- Session -->
+  <rect x="510" y="220" width="150" height="160" fill="none" stroke="black"/>
+  <text x="585" y="240" font-size="14" font-weight="bold" text-anchor="middle">Session</text>
+  <line x1="510" y1="255" x2="660" y1="255" stroke="black"/>
+  <text x="515" y="270" font-size="11">+ session_id: int</text>
+  <text x="515" y="285" font-size="11">+ join_code: string</text>
+  <text x="515" y="300" font-size="11">+ status: string</text>
+  <text x="515" y="315" font-size="11">+ current_position: int</text>
+  <text x="515" y="330" font-size="11">+ question_started_at: ts</text>
+  <text x="515" y="345" font-size="11">+ started_at: ts</text>
+  <text x="515" y="360" font-size="11">+ ended_at: ts</text>
+  <line x1="510" y1="370" x2="660" y1="370" stroke="black"/>
+  <text x="515" y="385" font-size="11">+ host_id: int</text>
+  <text x="515" y="400" font-size="11">+ question_set_id: int</text>
+  <!-- SessionPlayer -->
+  <rect x="50" y="440" width="150" height="140" fill="none" stroke="black"/>
+  <text x="125" y="460" font-size="14" font-weight="bold" text-anchor="middle">SessionPlayer</text>
+  <line x1="50" y1="475" x2="200" y1="475" stroke="black"/>
+  <text x="55" y="490" font-size="11">+ session_player_id: int</text>
+  <text x="55" y="505" font-size="11">+ nickname: string</text>
+  <text x="55" y="520" font-size="11">+ score: int</text>
+  <text x="55" y="535" font-size="11">+ hp: int</text>
+  <text x="55" y="550" font-size="11">+ completed: bool</text>
+  <line x1="50" y1="560" x2="200" y1="560" stroke="black"/>
+  <text x="55" y="575" font-size="11">+ session_id: int</text>
+  <text x="55" y="590" font-size="11">+ user_id: int</text>
+  <!-- Answer -->
+  <rect x="280" y="440" width="150" height="120" fill="none" stroke="black"/>
+  <text x="355" y="460" font-size="14" font-weight="bold" text-anchor="middle">Answer</text>
+  <line x1="280" y1="475" x2="430" y1="475" stroke="black"/>
+  <text x="285" y="490" font-size="11">+ answer_id: int</text>
+  <text x="285" y="505" font-size="11">+ is_correct: bool</text>
+  <text x="285" y="520" font-size="11">+ score_earned: int</text>
+  <text x="285" y="535" font-size="11">+ answered_at: ts</text>
+  <line x1="280" y1="545" x2="430" y1="545" stroke="black"/>
+  <text x="285" y="560" font-size="11">+ session_player_id: int</text>
+  <text x="285" y="575" font-size="11">+ question_id: int</text>
+  <text x="285" y="590" font-size="11">+ choice_id: int</text>
+  <!-- Round -->
+  <rect x="510" y="400" width="150" height="140" fill="none" stroke="black"/>
+  <text x="585" y="420" font-size="14" font-weight="bold" text-anchor="middle">Round</text>
+  <line x1="510" y1="435" x2="660" y1="435" stroke="black"/>
+  <text x="515" y="450" font-size="11">+ round_id: int</text>
+  <text x="515" y="465" font-size="11">+ round_no: int</text>
+  <text x="515" y="480" font-size="11">+ status: string</text>
+  <text x="515" y="495" font-size="11">+ started_at: ts</text>
+  <text x="515" y="510" font-size="11">+ deadline_at: ts</text>
+  <text x="515" y="525" font-size="11">+ closed_at: ts</text>
+  <line x1="510" y1="520" x2="660" y1="520" stroke="black"/>
+  <text x="515" y="535" font-size="11">+ session_id: int</text>
+  <text x="515" y="550" font-size="11">+ question_id: int</text>
+  <!-- Relationships -->
+  <line x1="125" y1="215" x2="355" y1="150" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="200" y1="150" x2="300" y1="120" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="355" y1="150" x2="585" y1="130" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="585" y1="150" x2="635" y1="180" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="125" y1="245" x2="125" y1="280" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="355" y1="245" x2="355" y1="280" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="125" y1="370" x2="585" y1="300" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="125" y1="500" x2="355" y1="460" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="200" y1="400" x2="280" y1="460" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="355" y1="400" x2="585" y1="420" stroke="black" marker-end="url(#arrow)"/>
+  <line x1="585" y1="340" x2="585" y1="400" stroke="black" marker-end="url(#arrow)"/>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,8 L8,4 z" fill="black"/></marker></defs>
+</svg>
